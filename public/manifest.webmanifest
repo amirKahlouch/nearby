@@ -1,16 +1,16 @@
 {
   "id": "/",
-  "name": "Nearby - القريب منك",
-  "short_name": "Nearby",
-  "description": "اكتشف المتاجر والعروض القريبة منك.",
+  "name": "Nearby Auto - سوق السيارات القريب منك",
+  "short_name": "Nearby Auto",
+  "description": "بيع وشراء السيارات والميكانيك وقطع الغيار في العلمة وسطيف.",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f7f7fb",
-  "theme_color": "#292645",
+  "background_color": "#f5f6f8",
+  "theme_color": "#172c42",
   "icons": [
     { "src": "/nearby.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
   ]
