@@ -13,7 +13,7 @@ const offers = [
 ];
 function App(){
  const [city,setCity]=useState('العلمة'); const [category,setCategory]=useState('all');
- const [query,setQuery]=useState(''); const [tab,setTab]=useState('home'); const [notice,setNotice]=useState('');
+ const [query,setQuery]=useState(''); const [tab,setTab]=useState('home'); const [notice,setNotice]=useState(''); const [mode,setMode]=useState('customer');
  const filtered=useMemo(()=>offers.filter(o=>(category==='all'||o.category===category)&&(o.name+o.title+o.type+o.area).toLowerCase().includes(query.toLowerCase())),[category,query]);
  const go=(v)=>{setTab(v);setNotice(''); if(v==='discover')document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});else if(v==='guide')document.getElementById('guide')?.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'});};
  return <div className="app-shell" dir="rtl">
