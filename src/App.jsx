@@ -1,46 +1,43 @@
 import React, { useMemo, useState } from 'react';
 
 const categories = [
-  { id: 'all', label: 'الكل', icon: '✦' },
-  { id: 'food', label: 'مطاعم ومقاهي', icon: '☕' },
-  { id: 'fashion', label: 'ملابس', icon: '◈' },
-  { id: 'beauty', label: 'جمال وعناية', icon: '✿' },
-  { id: 'tech', label: 'إلكترونيات', icon: '⌁' },
-  { id: 'home', label: 'المنزل', icon: '⌂' },
+  { id:'all', label:'الكل', icon:'✦' }, { id:'food', label:'مطاعم', icon:'☕' },
+  { id:'fashion', label:'ملابس', icon:'✧' }, { id:'beauty', label:'جمال', icon:'✿' },
+  { id:'tech', label:'إلكترونيات', icon:'⌁' }, { id:'home', label:'المنزل', icon:'⌂' }
 ];
 const offers = [
-  { id: 1, name: 'قهوة ومخبزة النخبة', category: 'food', type: 'مقهى ومخبزة', area: 'وسط العلمة', distance: '350 م', discount: '20%', title: 'تخفيض على القهوة والحلويات', color: 'sand', mark: '☕', ends: 'ينتهي اليوم' },
-  { id: 2, name: 'Urban Style', category: 'fashion', type: 'ملابس رجالية', area: 'شارع دبي', distance: '700 م', discount: '30%', title: 'تخفيضات على التشكيلة الجديدة', color: 'blue', mark: 'U', ends: 'باقي 3 أيام' },
-  { id: 3, name: 'Beauty House', category: 'beauty', type: 'مواد التجميل', area: 'وسط سطيف', distance: '1.2 كم', discount: '15%', title: 'عرض خاص على منتجات العناية', color: 'pink', mark: '✿', ends: 'باقي يومين' },
-  { id: 4, name: 'Tech Zone', category: 'tech', type: 'هواتف وإكسسوارات', area: 'العلمة', distance: '2 كم', discount: '10%', title: 'أسعار خاصة على الإكسسوارات', color: 'dark', mark: '⌁', ends: 'باقي 5 أيام' },
+ {id:1,name:'قهوة ومخبزة النخبة',category:'food',type:'مقهى ومخبزة',area:'وسط العلمة',distance:'350 م',discount:'20%',title:'تخفيض على القهوة والحلويات',tone:'peach',symbol:'☕',ends:'ينتهي اليوم'},
+ {id:2,name:'Urban Style',category:'fashion',type:'ملابس رجالية',area:'شارع دبي',distance:'700 م',discount:'30%',title:'تخفيضات على التشكيلة الجديدة',tone:'lilac',symbol:'U',ends:'باقي 3 أيام'},
+ {id:3,name:'Beauty House',category:'beauty',type:'مواد التجميل',area:'وسط سطيف',distance:'1.2 كم',discount:'15%',title:'عرض خاص على منتجات العناية',tone:'rose',symbol:'✿',ends:'باقي يومين'},
+ {id:4,name:'Tech Zone',category:'tech',type:'هواتف وإكسسوارات',area:'العلمة',distance:'2 كم',discount:'10%',title:'أسعار خاصة على الإكسسوارات',tone:'mint',symbol:'⌁',ends:'باقي 5 أيام'}
 ];
-function App() {
-  const [city, setCity] = useState('العلمة');
-  const [category, setCategory] = useState('all');
-  const [query, setQuery] = useState('');
-  const [mode, setMode] = useState('offers');
-  const [notice, setNotice] = useState('');
-  const filtered = useMemo(() => offers.filter(o => (category === 'all' || o.category === category) && (o.name + o.title + o.type + o.area).toLowerCase().includes(query.toLowerCase())), [category, query]);
-  const chooseCity = e => { setCity(e.target.value); setNotice(''); };
-  return <div className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-icon">n.</span><span>nearby<small>قريب ليك، أقرب ليك</small></span></a><nav><a href="#discover">اكتشف</a><a href="#how">كيفاش تخدم</a><a href="#merchant">للتجار</a></nav><button className="outline-btn" onClick={() => setNotice('قريباً: تسجيل الدخول وإنشاء الحسابات.')}>دخول التجار</button></header>
-    <main>
-      <section className="hero"><div className="hero-copy"><div className="eyebrow"><span></span> اكتشف محيطك التجاري</div><h1>العروض لي قريبة منك،<br/><em>في بلاصتها.</em></h1><p>Nearby تجمعلك المتاجر والصفحات والعروض القريبة منك. اكتشف الجديد في العلمة وسطيف بلا ما تقلب بعيد.</p>
-        <div className="search-panel"><div className="search-input"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="قلب على متجر، منتج أو عرض..." /></div><div className="city-select"><span>⌖</span><select value={city} onChange={chooseCity}><option>العلمة</option><option>سطيف</option></select></div><button className="search-btn" onClick={()=>document.getElementById('discover').scrollIntoView({behavior:'smooth'})}>اكتشف القريب</button></div>
-        <div className="hero-note"><span className="live-dot"></span> تجربة الإطلاق الأولى في العلمة وسطيف</div>
-      </div><div className="hero-art"><div className="orbit orbit-one"></div><div className="orbit orbit-two"></div><div className="pin pin-main"><span>⌖</span></div><div className="map-label label-one">متاجر قريبة <b>12</b></div><div className="map-label label-two">عروض اليوم <b>08</b></div><div className="map-label label-three">أنت هنا <i></i></div><div className="mini-card"><div className="mini-icon">%</div><div><b>عروض على بعد خطوات</b><small>اكتشف واش راه قريب ليك</small></div></div></div>
-      </section>
-      <section className="trust-strip"><div><b>01</b><span>متاجر من محيطك</span></div><div><b>02</b><span>عروض محلية مباشرة</span></div><div><b>03</b><span>اكتشاف سهل وسريع</span></div><div><b>04</b><span>منصة واحدة للجميع</span></div></section>
-      <section className="discover section" id="discover"><div className="section-head"><div><div className="eyebrow">اختار واش يهمك</div><h2>اكتشف <em>القريب منك</em></h2><p>عروض ومتاجر مختارة في {city} والمناطق القريبة.</p></div><div className="view-switch"><button className={mode==='offers'?'active':''} onClick={()=>setMode('offers')}>العروض</button><button className={mode==='stores'?'active':''} onClick={()=>{setMode('stores');setNotice('قائمة المتاجر المستقلة قيد التحضير.');}}>المتاجر</button></div></div>
-        <div className="category-row">{categories.map(c=><button key={c.id} className={category===c.id?'selected':''} onClick={()=>{setCategory(c.id);setMode('offers');setNotice('')}}><span>{c.icon}</span>{c.label}</button>)}</div>
-        {notice && <div className="notice">{notice}</div>}
-        <div className="results-line"><b>{filtered.length} عروض</b><span>مرتبة حسب القرب — بيانات تجريبية للعرض</span></div>
-        <div className="offer-grid">{filtered.map(o=><article className="offer-card" key={o.id}><div className={'offer-visual '+o.color}><span className="visual-mark">{o.mark}</span><span className="discount">{o.discount} تخفيض</span><span className="visual-caption">NEARBY PICKS</span></div><div className="offer-body"><div className="card-meta"><span>{o.type}</span><span className="distance">⌖ {o.distance}</span></div><h3>{o.name}</h3><p>{o.title}</p><div className="card-bottom"><span>⌖ {o.area}</span><span>{o.ends}</span></div><button className="details-btn" onClick={()=>setNotice('تفاصيل '+o.name+' ستتوفر عند تفعيل حسابات التجار.')}>شوف العرض <b>←</b></button></div></article>)}</div>
-        {filtered.length===0 && <div className="empty">ما لقيناش نتائج. جرّب كلمة أخرى أو اختار تصنيف مختلف.</div>}
-      </section>
-      <section className="merchant section" id="merchant"><div><div className="eyebrow">أنت تاجر؟</div><h2>خلي زبائن <em>حومتك يلقاوك.</em></h2><p>سجّل متجرك، انشر عروضك، ووصل للناس القريبين منك. Nearby تخلي حضورك المحلي أسهل.</p><button className="light-btn" onClick={()=>setNotice('تسجيل التجار سيكون متاحاً في المرحلة القادمة.')}>سجّل متجرك <b>←</b></button></div><div className="merchant-graphic"><div className="store-window"><span>NEARBY</span><b>متجرك هنا</b><small>قريب من زبائنك</small></div><div className="spark">✳</div></div></section>
-      <section className="how section" id="how"><div className="eyebrow">بكل بساطة</div><h2>القرب يسهّل <em>كلش.</em></h2><div className="steps"><div><b>01</b><h3>اختار منطقتك</h3><p>حدد المدينة لي راك فيها.</p></div><div><b>02</b><h3>اكتشف المحلات</h3><p>شوف المتاجر والعروض القريبة.</p></div><div><b>03</b><h3>تواصل واشري</h3><p>تواصل مباشرة مع التاجر.</p></div></div></section>
-    </main><footer><a className="brand footer-brand" href="#"><span className="brand-icon">n.</span><span>nearby<small>قريب ليك، أقرب ليك</small></span></a><span>© 2026 Nearby. تجربة محلية تبدأ من العلمة وسطيف.</span><span>صُنع بفكرة جزائرية.</span></footer>
-  </div>;
+function App(){
+ const [city,setCity]=useState('العلمة'); const [category,setCategory]=useState('all');
+ const [query,setQuery]=useState(''); const [tab,setTab]=useState('home'); const [notice,setNotice]=useState('');
+ const filtered=useMemo(()=>offers.filter(o=>(category==='all'||o.category===category)&&(o.name+o.title+o.type+o.area).toLowerCase().includes(query.toLowerCase())),[category,query]);
+ const go=(v)=>{setTab(v);setNotice(''); if(v==='discover')document.getElementById('discover')?.scrollIntoView({behavior:'smooth'});else if(v==='guide')document.getElementById('guide')?.scrollIntoView({behavior:'smooth'});else window.scrollTo({top:0,behavior:'smooth'});};
+ return <div className="app-shell" dir="rtl">
+  <header className="topbar"><a className="brand" href="#"><span className="brand-icon">n</span><span>nearby<small>القريب منك يستاهل تكتشفه</small></span></a><div className="top-actions"><span className="city-pill">⌖ <select value={city} onChange={e=>setCity(e.target.value)}><option>العلمة</option><option>سطيف</option></select></span><button className="profile-btn" onClick={()=>setNotice('إنشاء الحسابات سيكون متاحاً في المرحلة القادمة.')}>دخول</button></div></header>
+  <main>
+   <section className="hero"><div className="hero-copy"><div className="eyebrow"><i/> اكتشف مدينتك بطريقة جديدة</div><h1>كل ما هو قريب منك،<br/><span>في متناول يدك.</span></h1><p>محلات، صفحات تجارية وعروض حقيقية من محيطك. اكتشف الجديد في العلمة وسطيف ووفّر وقتك.</p>
+    <div className="search-panel"><span className="search-icon">⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="قلب على متجر، منتج أو عرض..." /><button onClick={()=>go('discover')}>اكتشف <b>←</b></button></div>
+    <div className="hero-foot"><span>●</span> نبدأو من العلمة وسطيف، والتوسع قريباً</div>
+   </div><div className="hero-visual"><div className="map-grid"/><div className="map-circle circle-a"/><div className="map-circle circle-b"/><div className="map-pin">⌖</div><div className="float-tag tag-a"><b>12</b><span>متجر قريب</span></div><div className="float-tag tag-b"><b>08</b><span>عرض جديد</span></div><div className="you-tag">أنت هنا <i/></div><div className="visual-caption"><strong>Nearby</strong><span>قريب ليك. أقرب ليك.</span></div></div></section>
+   <section className="quick-stats"><div><b>01</b><span>اكتشف محلات حومتك</span></div><div><b>02</b><span>استفد من عروض قريبة</span></div><div><b>03</b><span>تواصل مباشرة مع التاجر</span></div></section>
+   <section className="section discover" id="discover"><div className="section-heading"><div><span className="eyebrow dark-eye">مختار ليك</span><h2>اكتشف <em>القريب منك</em></h2><p>عروض ومتاجر في {city} والمناطق القريبة.</p></div><button className="text-link" onClick={()=>{setCategory('all');setQuery('');}}>عرض الكل ←</button></div>
+    <div className="category-row">{categories.map(c=><button key={c.id} className={category===c.id?'selected':''} onClick={()=>setCategory(c.id)}><span>{c.icon}</span>{c.label}</button>)}</div>
+    {notice&&<div className="notice">{notice}</div>}
+    <div className="results-line"><b>{filtered.length} عروض قريبة</b><span>بيانات تجريبية للعرض</span></div>
+    <div className="offer-grid">{filtered.map(o=><article className="offer-card" key={o.id}><div className={'offer-visual '+o.tone}><span className="visual-symbol">{o.symbol}</span><span className="discount">{o.discount} تخفيض</span><span className="visual-brand">NEARBY FINDS</span></div><div className="offer-body"><div className="card-meta"><span>{o.type}</span><span className="distance">⌖ {o.distance}</span></div><h3>{o.name}</h3><p>{o.title}</p><div className="card-bottom"><span>⌖ {o.area}</span><span>{o.ends}</span></div><button className="details-btn" onClick={()=>setNotice('تفاصيل العرض ستتوفر عند تفعيل حسابات التجار.')}>شوف العرض <b>←</b></button></div></article>)}</div>
+    {!filtered.length&&<div className="empty">ما لقيناش نتائج. جرّب كلمة أخرى أو تصنيف مختلف.</div>}
+   </section>
+   <section className="merchant-banner section"><div><span className="eyebrow">لأصحاب المحلات والصفحات</span><h2>خلي زبائن حومتك<br/><em>يلقاوك بسهولة.</em></h2><p>عرّف الناس بمتجرك، انشر عروضك، ووصل للزبائن القريبين منك.</p><button onClick={()=>setNotice('تسجيل التجار سيكون متاحاً في المرحلة القادمة.')}>اكتشف مساحة التاجر <b>←</b></button></div><div className="shop-art"><div className="shop-icon">⌂</div><span>YOUR STORE</span><strong>متجرك هنا</strong><small>قريب من زبائنك</small><i>✦</i></div></section>
+   <section className="section guide" id="guide"><div className="section-heading"><div><span className="eyebrow dark-eye">دليل Nearby</span><h2>كيفاش <em>تخدم المنصة؟</em></h2><p>ثلاث خطوات بسيطة باش تبدأ تكتشف وتستفاد.</p></div></div><div className="guide-grid"><article><span className="step-no">01</span><div className="step-icon">⌖</div><h3>اختار مدينتك</h3><p>حدد العلمة أو سطيف، واسمح للموقع بتحديد مكانك إذا حبيت تشوف الأقرب ليك.</p></article><article><span className="step-no">02</span><div className="step-icon">⌕</div><h3>اكتشف العروض</h3><p>قلب حسب النشاط، شوف تفاصيل المتجر والمسافة ومدة صلاحية العرض.</p></article><article><span className="step-no">03</span><div className="step-icon">↗</div><h3>تواصل واستفد</h3><p>تواصل مع التاجر أو زور المحل، واستعمل رمز QR إذا كان العرض يدعمه.</p></article></div>
+    <div className="merchant-guide"><div className="merchant-guide-icon">✳</div><div><b>راك تاجر؟</b><p>سجّل متجرك، أضف موقعك وصورك، وانشر تخفيضات محددة المدة حتى يلقاوك الزبائن القريبين.</p></div><button onClick={()=>setNotice('دليل التاجر التفصيلي قيد التحضير.')}>دليل التاجر ←</button></div>
+   </section>
+  </main>
+  <footer><a className="brand" href="#"><span className="brand-icon">n</span><span>nearby<small>القريب منك يستاهل تكتشفه</small></span></a><span>© 2026 Nearby · تجربة محلية جزائرية</span></footer>
+  <nav className="mobile-nav"><button className={tab==='home'?'active':''} onClick={()=>go('home')}><b>⌂</b><span>الرئيسية</span></button><button className={tab==='discover'?'active':''} onClick={()=>go('discover')}><b>⌕</b><span>اكتشف</span></button><button className={tab==='guide'?'active':''} onClick={()=>go('guide')}><b>ⓘ</b><span>الدليل</span></button><button onClick={()=>setNotice('حسابك الشخصي سيكون متاحاً قريباً.')}><b>♙</b><span>حسابي</span></button></nav>
+ </div>;
 }
 export default App;
