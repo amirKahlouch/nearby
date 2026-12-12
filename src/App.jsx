@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 const TYPES = [
   { id: 'all', label: 'الكل', icon: '✦' },
@@ -12,6 +12,7 @@ const SEED = [
   {id:'demo-parts',kind:'parts',title:'مثال متجر قطع غيار',name:'قطع غيار تجريبية',city:'العلمة',price:'حسب القطعة',description:'مثال توضيحي لقسم قطع الغيار. أضف إعلانك لعرض القطع المتوفرة.',phone:'',demo:true}
 ];
 const STORAGE = 'nearby-auto-listings-v1';
+const distanceMeters=(a,b)=>{const rad=n=>n*Math.PI/180;const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
 function App(){
  const [city,setCity]=useState('الكل');
  const [kind,setKind]=useState('all');
@@ -20,13 +21,19 @@ function App(){
  const [listings,setListings]=useState(SEED);
  const [selected,setSelected]=useState(null);
  const [notice,setNotice]=useState('');
- const [form,setForm]=useState({kind:'sale',title:'',name:'',city:'العلمة',price:'',year:'',phone:'',description:''});
+ const [form,setForm]=useState({kind:'sale',title:'',name:'',city:'العلمة',price:'',year:'',phone:'',description:'',lat:'',lng:'',radius:300,offer:''});
  const [favorites,setFavorites]=useState([]);
+ const [geoEnabled,setGeoEnabled]=useState(false);
+ const [geoStatus,setGeoStatus]=useState('فعّل موقعك لاكتشاف العروض القريبة.');
+ const notified=useRef(new Set());
  useEffect(()=>{try{const saved=JSON.parse(localStorage.getItem(STORAGE)||'[]');if(Array.isArray(saved)&&saved.length)setListings([...saved,...SEED]);}catch{}},[]);
  useEffect(()=>{try{localStorage.setItem(STORAGE,JSON.stringify(listings.filter(x=>!x.demo)));}catch{}},[listings]);
  const visible=useMemo(()=>listings.filter(x=>(kind==='all'||x.kind===kind)&&(city==='الكل'||x.city===city)&&[x.title,x.name,x.city,x.description].join(' ').toLowerCase().includes(query.toLowerCase())),[listings,kind,city,query]);
  const update=(key,value)=>setForm(old=>({...old,[key]:value}));
- const submit=e=>{e.preventDefault();if(!form.title.trim()||!form.name.trim()){setNotice('اكتب عنوان الإعلان واسم صاحب الإعلان.');return;}const item={...form,id:'listing-'+Date.now(),price:form.price?form.price+' دج':'السعر عند الاتصال',description:form.description||'لم يضف المعلن وصفاً.',demo:false};setListings(old=>[item,...old]);setKind(item.kind);setCity('الكل');setMode('browse');setForm({kind:'sale',title:'',name:'',city:'العلمة',price:'',year:'',phone:'',description:''});setNotice('تم حفظ الإعلان في هذا المتصفح للمعاينة. نشره للناس يحتاج ربط قاعدة بيانات وحسابات التجار.');window.scrollTo({top:0,behavior:'smooth'});};
+ const captureShopLocation=()=>{if(!navigator.geolocation){setNotice('المتصفح لا يدعم تحديد الموقع.');return;}setNotice('نحدد موقع المحل...');navigator.geolocation.getCurrentPosition(pos=>{setForm(old=>({...old,lat:String(pos.coords.latitude),lng:String(pos.coords.longitude)}));setNotice('تم تحديد موقع المحل. احفظ الإعلان لتفعيل الاستهداف الجغرافي.');},()=>setNotice('تعذر تحديد الموقع. اسمح للمتصفح باستعمال GPS وحاول مجدداً.'),{enableHighAccuracy:true,timeout:15000,maximumAge:0});};
+ const enableGeo=async()=>{if(!navigator.geolocation){setGeoStatus('المتصفح لا يدعم GPS.');return;}if(!('Notification' in window)){setGeoStatus('هذا المتصفح لا يدعم الإشعارات.');return;}const permission=Notification.permission==='granted'?'granted':await Notification.requestPermission();if(permission!=='granted'){setGeoStatus('يلزم السماح بالإشعارات حتى تصلك العروض.');return;}setGeoEnabled(true);setGeoStatus('تم التفعيل. خليك فاتح Nearby باش نكتشف العروض القريبة.');};
+ useEffect(()=>{if(!geoEnabled)return;const watch=navigator.geolocation.watchPosition(pos=>{const here={lat:pos.coords.latitude,lng:pos.coords.longitude};const nearby=listings.filter(x=>!x.demo&&x.lat&&x.lng&&distanceMeters(here,{lat:Number(x.lat),lng:Number(x.lng)})<=Number(x.radius||300)&&!notified.current.has(x.id));if(nearby.length){nearby.forEach(item=>{notified.current.add(item.id);const body=item.offer||('عرض قريب منك: '+item.title);try{new Notification('Nearby · '+item.name,{body,tag:'nearby-'+item.id});}catch{setNotice(body);}});setGeoStatus('لقينا '+nearby.length+' عرض قريب منك.');}},()=>setGeoStatus('تعذر الوصول إلى موقعك. راجع صلاحيات GPS.'),{enableHighAccuracy:true,maximumAge:10000,timeout:20000});return()=>navigator.geolocation.clearWatch(watch);},[geoEnabled,listings]);
+ const submit=e=>{e.preventDefault();if(!form.title.trim()||!form.name.trim()){setNotice('اكتب عنوان الإعلان واسم صاحب الإعلان.');return;}const item={...form,id:'listing-'+Date.now(),price:form.price?form.price+' دج':'السعر عند الاتصال',description:form.description||'لم يضف المعلن وصفاً.',demo:false};setListings(old=>[item,...old]);setKind(item.kind);setCity('الكل');setMode('browse');setForm({kind:'sale',title:'',name:'',city:'العلمة',price:'',year:'',phone:'',description:'',lat:'',lng:'',radius:300,offer:''});setNotice('تم حفظ الإعلان في هذا المتصفح للمعاينة. نشره للناس يحتاج ربط قاعدة بيانات وحسابات التجار.');window.scrollTo({top:0,behavior:'smooth'});};
  const toggleFav=id=>setFavorites(old=>old.includes(id)?old.filter(x=>x!==id):[...old,id]);
  const closeNotice=()=>setNotice('');
  return <div className="app" dir="rtl">
@@ -41,11 +48,13 @@ function App(){
     {form.kind==='sale'&&<label>سنة الصنع (اختياري)<input inputMode="numeric" value={form.year} onChange={e=>update('year',e.target.value)} placeholder="مثال: 2021"/></label>}
     <label>رقم الهاتف للتواصل<input inputMode="tel" value={form.phone} onChange={e=>update('phone',e.target.value)} placeholder="05 / 06 / 07 ..."/></label>
     <label>تفاصيل إضافية<textarea rows="4" value={form.description} onChange={e=>update('description',e.target.value)} placeholder="الحالة، النوع، التوفر، أوقات العمل..."/></label>
+    <div className="geo-merchant"><b>الاستهداف الجغرافي GPS</b><p>حدد موقع المحل من هاتفك حتى تظهر عروضك للزبائن القريبين.</p><button type="button" onClick={captureShopLocation}>⌖ تحديد موقعي الحالي</button>{form.lat&&<small>تم تحديد إحداثيات المحل ✓</small>}<label>نطاق الاستهداف<select value={form.radius} onChange={e=>update('radius',Number(e.target.value))}><option value="100">100 متر</option><option value="300">300 متر</option><option value="500">500 متر</option><option value="1000">1 كلم</option></select></label><label>رسالة العرض القريب<input value={form.offer} onChange={e=>update('offer',e.target.value)} placeholder="مثال: تخفيض 15% اليوم عند زيارتنا"/></label></div>
     <button className="primary submit" type="submit">حفظ الإعلان للمعاينة <span>←</span></button>
-    <p className="form-note">حالياً الإعلان يُحفظ على هذا الجهاز فقط. النشر العام والتواصل الآلي يتطلبان تفعيل قاعدة البيانات.</p>
+    <p className="form-note">حالياً الإعلان يُحفظ على هذا الجهاز فقط. الاستهداف الجغرافي التجريبي يعمل على نفس الجهاز؛ النشر للزبائن يتطلب قاعدة بيانات مشتركة.</p>
    </form>
   </main>:<main>
    <section className="hero"><div className="hero-text"><div className="eyebrow"><i/> سوق السيارات والخدمات القريب منك</div><h1>كل ما يخص سيارتك،<br/><em>قريب ليك.</em></h1><p>بيع وشراء السيارات، ميكانيك وصيانة، وقطع غيار في العلمة وسطيف.</p><div className="hero-search"><span>⌕</span><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="قلب على سيارة، ورشة أو قطعة غيار..."/><button onClick={()=>document.getElementById('listings')?.scrollIntoView({behavior:'smooth'})}>ابحث</button></div><div className="hero-foot"><span>●</span> Nearby Auto · انطلق محلياً</div></div><div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="car-hero-caption"><span>NEARBY AUTO</span><b>اعثر على سيارتك القادمة</b></div><div className="art-label label-top">BUY <b>·</b> SELL</div><div className="art-label label-bottom">SERVICE · PARTS</div><div className="art-dot dot-one"/><div className="art-dot dot-two"/></div></section>
+   <section className="geo-promo"><div><div className="eyebrow dark">NEARBY GEO MARKETING</div><h2>العروض <em>القريبة منك</em></h2><p>فعّل GPS والإشعارات باش تكتشف عروض المحلات المشاركة حولك.</p><button onClick={enableGeo}>{geoEnabled?'GPS مفعّل ✓':'فعّل اكتشاف العروض القريبة'}</button><small>{geoStatus}</small></div><div className="geo-radius"><span>GPS</span><b>300m</b><i>⌖</i></div></section>
    <section className="car-showcase">
     <div className="showcase-heading"><div><div className="eyebrow dark">اختار سيارتك</div><h2>عالم السيارات <em>في Nearby</em></h2><p>اكتشف أشهر الخيارات الصينية والكورية والأوروبية.</p></div></div>
     <div className="origin-grid">
