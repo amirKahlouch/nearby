@@ -1,0 +1,17 @@
+{
+  "id": "/",
+  "name": "Nearby - القريب منك",
+  "short_name": "Nearby",
+  "description": "اكتشف المتاجر والعروض القريبة منك.",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f7f7fb",
+  "theme_color": "#292645",
+  "icons": [
+    { "src": "/nearby.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
