@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import Welcome from './Welcome.jsx';
 
 const TYPES = [
   { id: 'all', label: 'الكل', icon: '✦' },
@@ -14,6 +15,7 @@ const SEED = [
 const STORAGE = 'nearby-auto-listings-v1';
 const distanceMeters=(a,b)=>{const rad=n=>n*Math.PI/180;const dLat=rad(b.lat-a.lat),dLng=rad(b.lng-a.lng);const x=Math.sin(dLat/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(dLng/2)**2;return 6371000*2*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));};
 function App(){
+ if (new URLSearchParams(window.location.search).get('welcome') === '1') return <Welcome />;
  const [city,setCity]=useState('الكل');
  const [kind,setKind]=useState('all');
  const [query,setQuery]=useState('');
